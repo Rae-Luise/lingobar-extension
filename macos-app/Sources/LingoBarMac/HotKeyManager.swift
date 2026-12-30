@@ -10,6 +10,7 @@ final class HotKeyManager {
     var onReplay: (() -> Void)?
     var onTogglePlay: (() -> Void)?
     var onToggleVisible: (() -> Void)?
+    var onOpenSettings: (() -> Void)?
 
     func registerAll() {
         unregisterAll()
@@ -59,6 +60,8 @@ final class HotKeyManager {
         registerKey(id: 2, keyCode: UInt32(kVK_ANSI_P), modifiers: UInt32(optionKey))
         // Option + H -> Hide / Show floating bar
         registerKey(id: 3, keyCode: UInt32(kVK_ANSI_H), modifiers: UInt32(optionKey))
+        // Option + , -> Open Settings window
+        registerKey(id: 4, keyCode: UInt32(kVK_ANSI_Comma), modifiers: UInt32(optionKey))
     }
 
     private func registerKey(id: UInt32, keyCode: UInt32, modifiers: UInt32) {
@@ -82,6 +85,7 @@ final class HotKeyManager {
         case 1: onReplay?()
         case 2: onTogglePlay?()
         case 3: onToggleVisible?()
+        case 4: onOpenSettings?()
         default: break
         }
     }

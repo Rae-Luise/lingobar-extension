@@ -57,6 +57,9 @@ EOF
 # Ad-hoc sign so Apple Silicon macOS launches cleanly
 codesign --force --deep --sign - "$APP_DIR" >/dev/null 2>&1 || true
 
+# Stop any previous instance so only the new version runs
+pkill -x LingoBarMac >/dev/null 2>&1 || true
+
 echo ""
 echo "✅ 编译完成！已生成：$PWD/LingoBar.app"
 echo "💡 提示：你可以直接把 LingoBar.app 拖进「应用程序 (Applications)」文件夹，以后双击就能打开。"

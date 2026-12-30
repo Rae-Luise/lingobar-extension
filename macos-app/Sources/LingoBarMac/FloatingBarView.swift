@@ -78,6 +78,7 @@ struct FloatingBarView: View {
                 miniBtn("A+", help: "放大字号") { state.increaseFont() }
                 miniBtn("✓", help: "已掌握，换新词") { state.markCurrentMastered() }
                 miniBtn("→", help: "下一条") { state.nextCardNow() }
+                miniBtn("⚙", help: "打开设置 (⌥,)") { state.onOpenSettings?() }
                 miniBtn("×", help: "隐藏 (⌥H)") { state.toggleVisible() }
             }
         }

@@ -65,6 +65,7 @@ final class AppState: ObservableObject {
     let miniLoopSize = 10
 
     var onResetPosition: (() -> Void)?
+    var onOpenSettings: (() -> Void)?
 
     private let defaults = UserDefaults.standard
     private var timer: Timer?
@@ -81,7 +82,7 @@ final class AppState: ObservableObject {
         static let speakPrompt = "lb_speakPrompt"
         static let speakTarget = "lb_speakTarget"
         static let speechRate = "lb_speechRate"
-        static let autoHideOnRest = "lb_autoHideOnRest"
+        static let autoHideOnRest = "lb_autoHideOnRest_v2"
         static let showInMenuBar = "lb_showInMenuBar"
         static let stealthMode = "lb_stealthMode"
         static let barVisible = "lb_barVisible"
@@ -98,7 +99,7 @@ final class AppState: ObservableObject {
         speakPrompt = defaults.object(forKey: Keys.speakPrompt) as? Bool ?? true
         speakTarget = defaults.object(forKey: Keys.speakTarget) as? Bool ?? true
         speechRate = defaults.object(forKey: Keys.speechRate) as? Double ?? 0.92
-        autoHideOnRest = defaults.object(forKey: Keys.autoHideOnRest) as? Bool ?? true
+        autoHideOnRest = defaults.object(forKey: Keys.autoHideOnRest) as? Bool ?? false
         showInMenuBar = defaults.object(forKey: Keys.showInMenuBar) as? Bool ?? false
         stealthMode = defaults.object(forKey: Keys.stealthMode) as? Bool ?? false
         barVisible = defaults.object(forKey: Keys.barVisible) as? Bool ?? true

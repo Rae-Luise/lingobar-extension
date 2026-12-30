@@ -28,6 +28,7 @@ final class FloatingPanel: NSPanel {
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var statusItem: NSStatusItem!
     private var popover: NSPopover!
+    private var settingsWindow: NSWindow?
     private var panel: FloatingPanel!
     private var hostingView: NSHostingView<FloatingBarView>!
     private var state: AppState!
@@ -43,6 +44,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         state.onResetPosition = { [weak self] in
             self?.resetPanelPosition()
         }
+        state.onOpenSettings = { [weak self] in
+            self?.openSettingsWindow()
+        }
 
         setupStatusBar()
         setupFloatingPanel()
@@ -52,9 +56,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     private func setupStatusBar() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        updateStatusBarAppearance()
         if let button = statusItem.button {
-            button.title = "LB"
-            button.font = NSFont.systemFont(ofSize: 12, weight: .semibold)
             button.action = #selector(togglePopover(_:))
             button.target = self
         }
@@ -62,6 +65,48 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         popover = NSPopover()
         popover.behavior = .transient
         popover.contentViewController = NSHostingController(rootView: PopoverView(state: state))
+    }
+
+    private func updateStatusBarAppearance() {
+        guard let button = statusItem.button else { return }
+        if state.showInMenuBar {
+            button.image = nil
+            button.title = state.menuBarTitle
+            button.font = NSFont.systemFont(ofSize: 12, weight: .medium)
+        } else {
+            if let img = NSImage(systemSymbolName: "captions.bubble.fill", accessibilityDescription: "LingoBar") {
+                img.isTemplate = true
+                button.image = img
+                button.title = ""
+            } else {
+                button.image = nil
+                button.title = "LB"
+            }
+        }
+    }
+
+    private func openSettingsWindow() {
+        state.speech.refreshBestVoices()
+        if let win = settingsWindow {
+            win.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            return
+        }
+        let hosting = NSHostingController(rootView: PopoverView(state: state))
+        let win = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 372, height: 590),
+            styleMask: [.titled, .closable],
+            backing: .buffered,
+            defer: false
+        )
+        win.title = "LingoBar 设置"
+        win.isReleasedWhenClosed = false
+        win.level = .floating
+        win.contentViewController = hosting
+        win.center()
+        settingsWindow = win
+        win.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
     }
 
     private func setupFloatingPanel() {
@@ -89,7 +134,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     private func syncUI() {
-        statusItem.button?.title = state.menuBarTitle
+        updateStatusBarAppearance()
         resizePanelPreservingTopEdge()
         updatePanelVisibility()
     }
@@ -185,6 +230,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         hotKeys.onToggleVisible = { [weak self] in
             Task { @MainActor in
                 self?.state.toggleVisible()
+            }
+        }
+        hotKeys.onOpenSettings = { [weak self] in
+            Task { @MainActor in
+                self?.openSettingsWindow()
             }
         }
         hotKeys.registerAll()
