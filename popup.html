@@ -82,10 +82,22 @@
         <option value="120">2 分钟（深度防打扰）</option>
       </select>
     </div>
-    <div class="grid-2" style="margin-top:8px;">
-      <button id="btnPos" class="btn">位置：底部</button>
-      <button id="btnStealth" class="btn">极简伪装：关</button>
+    <div class="row">
+      <span class="muted">字体大小</span>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <input id="rngFont" type="range" min="14" max="32" step="2" value="20" />
+        <span id="valFont" style="width:34px;text-align:right;font-family:monospace;">20px</span>
+      </div>
     </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px;">
+      <button id="btnPosTop" class="btn">放顶部</button>
+      <button id="btnPosTopRight" class="btn">放右上</button>
+      <button id="btnPosBottom" class="btn">放底部</button>
+    </div>
+    <div style="margin-top:6px;">
+      <button id="btnStealth" class="btn btn-full">极简伪装：关</button>
+    </div>
+    <p class="muted" style="margin-top:6px;">提示：可直接按住悬浮条顶部 ⋮⋮ 自由拖到任意位置</p>
   </div>
 
   <!-- Actions -->

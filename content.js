@@ -1,4 +1,4 @@
-// Content Script: Injects a calm, Shadow-DOM isolated floating lyrics bar into every webpage
+// Content Script: Shadow-DOM floating lyrics bar with free dragging & live adjustable font size
 (function () {
   if (window.top !== window.self) return;
   if (document.getElementById('lingobar-shadow-host')) return;
@@ -7,6 +7,9 @@
 
   let settings = { ...DEFAULT_SETTINGS };
   let hoverPaused = false;
+  let dragging = false;
+  let dragOffsetX = 0;
+  let dragOffsetY = 0;
   let cardIdx = 0;
   let roundCount = 0;
   let phase = 'prompt'; // 'prompt' | 'reveal' | 'rest'
@@ -16,117 +19,129 @@
   // Create Shadow DOM Host
   const host = document.createElement('div');
   host.id = 'lingobar-shadow-host';
-  host.style.cssText = 'position:fixed;left:0;right:0;z-index:2147483647;pointer-events:none;display:flex;justify-content:center;padding:8px 14px;';
+  host.style.cssText = 'position:fixed;z-index:2147483647;pointer-events:none;left:0;top:12px;';
   const shadow = host.attachShadow({ mode: 'open' });
 
   shadow.innerHTML = `
     <style>
       * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
       .bar {
+        --lb-font: 20px;
         pointer-events: auto;
-        width: min(760px, 94vw);
-        background: rgba(24, 24, 27, 0.92);
+        width: min(860px, 92vw);
+        background: rgba(24, 24, 27, 0.94);
         color: #f4f4f5;
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        border-radius: 12px;
-        padding: 10px 14px;
-        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 14px;
+        padding: 12px 16px;
+        box-shadow: 0 10px 32px rgba(0, 0, 0, 0.34);
         backdrop-filter: blur(10px);
         transition: opacity 200ms ease;
         user-select: none;
       }
       .bar.stealth {
-        background: rgba(24, 24, 27, 0.72);
-        border-color: rgba(255, 255, 255, 0.08);
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
-        padding: 7px 12px;
+        background: rgba(24, 24, 27, 0.74);
+        border-color: rgba(255, 255, 255, 0.09);
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+        padding: 9px 14px;
       }
       .bar.hidden { display: none; }
       .bar.resting { opacity: 0.45; }
+      .bar.dragging { cursor: grabbing; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.48); border-color: rgba(96, 165, 250, 0.6); }
       .top {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        font-size: 11px;
+        font-size: 12px;
         color: #a1a1aa;
-        margin-bottom: 5px;
+        margin-bottom: 7px;
+        cursor: grab;
+        touch-action: none;
       }
+      .top:active { cursor: grabbing; }
       .left { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+      .grip {
+        color: #71717a;
+        font-weight: 700;
+        letter-spacing: -1px;
+        padding-right: 2px;
+      }
       .badge {
         background: rgba(255, 255, 255, 0.1);
         color: #e4e4e7;
-        padding: 1px 6px;
+        padding: 1px 7px;
         border-radius: 5px;
         font-weight: 600;
       }
       .hover-tag {
         display: none;
-        background: rgba(59, 130, 246, 0.22);
+        background: rgba(59, 130, 246, 0.24);
         color: #93c5fd;
-        padding: 1px 6px;
+        padding: 1px 7px;
         border-radius: 5px;
         font-weight: 600;
       }
       .hover-tag.show { display: inline-block; }
-      .actions { display: flex; align-items: center; gap: 5px; }
+      .actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
       button {
         background: transparent;
         color: #d4d4d8;
-        border: 1px solid rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.18);
         border-radius: 6px;
-        padding: 1px 7px;
-        font-size: 11px;
+        padding: 2px 7px;
+        font-size: 12px;
         cursor: pointer;
-        line-height: 1.5;
+        line-height: 1.45;
       }
-      button:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
+      button:hover { background: rgba(255, 255, 255, 0.14); color: #ffffff; }
       .main {
-        font-size: 15px;
+        font-size: var(--lb-font);
         font-weight: 500;
         line-height: 1.45;
         display: flex;
         flex-wrap: wrap;
         align-items: baseline;
-        gap: 3px 0;
+        gap: 4px 0;
       }
-      .bar.stealth .main { font-size: 13px; }
+      .bar.stealth .main { font-size: calc(var(--lb-font) * 0.9); }
       .sub {
-        font-size: 11px;
+        font-size: max(12px, calc(var(--lb-font) * 0.66));
         color: #a1a1aa;
-        margin-top: 4px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        margin-top: 6px;
+        line-height: 1.4;
       }
-      .stress { text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1.5px; }
+      .stress { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; }
       .gender-word-der { color: #60a5fa; font-weight: 700; }
       .gender-word-die { color: #f87171; font-weight: 700; }
       .gender-word-das { color: #4ade80; font-weight: 700; }
       .gender-pill {
         display: inline-flex;
         align-items: center;
-        font-size: 11px;
+        font-size: 0.72em;
         font-weight: 600;
-        padding: 1px 7px;
+        padding: 1px 9px;
         border-radius: 999px;
         border: 1px solid;
-        margin-left: 8px;
+        margin-left: 10px;
         white-space: nowrap;
       }
-      .gender-der { color: #60a5fa; background: rgba(96, 165, 250, 0.14); border-color: rgba(96, 165, 250, 0.42); }
-      .gender-die { color: #f87171; background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.42); }
-      .gender-das { color: #4ade80; background: rgba(74, 222, 128, 0.14); border-color: rgba(74, 222, 128, 0.42); }
+      .gender-der { color: #60a5fa; background: rgba(96, 165, 250, 0.14); border-color: rgba(96, 165, 250, 0.45); }
+      .gender-die { color: #f87171; background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.45); }
+      .gender-das { color: #4ade80; background: rgba(74, 222, 128, 0.14); border-color: rgba(74, 222, 128, 0.45); }
     </style>
     <div id="bar" class="bar hidden">
-      <div class="top">
+      <div id="dragHeader" class="top" title="按住此处可拖动到屏幕任意位置">
         <div class="left">
+          <span class="grip">⋮⋮</span>
           <span id="badge" class="badge"></span>
           <span id="phaseLabel"></span>
           <span id="hoverTag" class="hover-tag">悬停已暂停</span>
         </div>
         <div class="actions">
           <span id="counter"></span>
+          <button id="btnFontDown" title="缩小字体">A-</button>
+          <button id="btnFontUp" title="放大字体">A+</button>
           <button id="btnMaster" title="已掌握，换下一条新词进循环">✓ 已掌握</button>
           <button id="btnStar" title="收藏到下班跟读清单">☆</button>
           <button id="btnNext" title="下一条">→</button>
@@ -141,6 +156,7 @@
   document.documentElement.appendChild(host);
 
   const elBar = shadow.getElementById('bar');
+  const elDragHeader = shadow.getElementById('dragHeader');
   const elBadge = shadow.getElementById('badge');
   const elPhase = shadow.getElementById('phaseLabel');
   const elHover = shadow.getElementById('hoverTag');
@@ -169,7 +185,7 @@
     if (isDe && settings.miniLoop) {
       list = list.slice(0, settings.miniLoopSize || 10);
     }
-    return list.length ? list : INITIAL_CARDS.slice(0, 6);
+    return list.length ? list : INITIAL_CARDS.slice(0, 10);
   }
 
   function currentCard() {
@@ -183,18 +199,59 @@
     return (settings.restSec || 15) * 1000;
   }
 
+  function clampPosition(x, y) {
+    const rect = elBar.getBoundingClientRect();
+    const w = rect.width || Math.min(860, window.innerWidth * 0.92);
+    const h = rect.height || 100;
+    const maxX = Math.max(8, window.innerWidth - w - 8);
+    const maxY = Math.max(8, window.innerHeight - h - 8);
+    return {
+      x: Math.round(Math.max(8, Math.min(x, maxX))),
+      y: Math.round(Math.max(8, Math.min(y, maxY)))
+    };
+  }
+
   function applyPosition() {
-    if (settings.position === 'top') {
-      host.style.top = '0';
+    if (dragging) return;
+    if (settings.customPos && typeof settings.customPos.x === 'number' && typeof settings.customPos.y === 'number') {
+      const clamped = clampPosition(settings.customPos.x, settings.customPos.y);
+      host.style.left = `${clamped.x}px`;
+      host.style.top = `${clamped.y}px`;
+      host.style.right = 'auto';
       host.style.bottom = 'auto';
-    } else {
-      host.style.bottom = '0';
+      host.style.transform = 'none';
+      return;
+    }
+
+    if (settings.position === 'bottom') {
+      host.style.left = '50%';
       host.style.top = 'auto';
+      host.style.bottom = '12px';
+      host.style.right = 'auto';
+      host.style.transform = 'translateX(-50%)';
+    } else if (settings.position === 'top-right') {
+      host.style.left = 'auto';
+      host.style.right = '14px';
+      host.style.top = '12px';
+      host.style.bottom = 'auto';
+      host.style.transform = 'none';
+    } else {
+      // default: top center
+      host.style.left = '50%';
+      host.style.top = '12px';
+      host.style.bottom = 'auto';
+      host.style.right = 'auto';
+      host.style.transform = 'translateX(-50%)';
     }
   }
 
+  function applyFontSize() {
+    const fs = Math.max(14, Math.min(32, Number(settings.fontSize) || 20));
+    elBar.style.setProperty('--lb-font', `${fs}px`);
+  }
+
   function render() {
-    applyPosition();
+    applyFontSize();
     if (settings.visible === false) {
       elBar.classList.add('hidden');
       return;
@@ -238,9 +295,11 @@
       elSub.textContent = `${card.skeleton}${card.note ? ' · ' + card.note : ''}`;
     } else {
       elPhase.textContent = `③ 冷却休眠`;
-      elMain.innerHTML = `<span style="color:#a1a1aa;font-size:13px;">${card.skeleton}</span>`;
-      elSub.textContent = '专注工作即可，稍后自动切换下一条（Alt+L 可随时隐藏）';
+      elMain.innerHTML = `<span style="color:#a1a1aa;font-size:0.8em;">${card.skeleton}</span>`;
+      elSub.textContent = '专注工作即可，稍后自动切换下一条（按住顶部可拖动，Alt+L 隐藏）';
     }
+
+    applyPosition();
   }
 
   function advancePhase() {
@@ -263,6 +322,45 @@
     chrome.storage.local.set({ settings });
   }
 
+  // --- FREE DRAGGING ---
+  elDragHeader.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    dragging = true;
+    elBar.classList.add('dragging');
+    const rect = elBar.getBoundingClientRect();
+    dragOffsetX = e.clientX - rect.left;
+    dragOffsetY = e.clientY - rect.top;
+    // Switch host to absolute pixel coordinates smoothly
+    host.style.left = `${rect.left}px`;
+    host.style.top = `${rect.top}px`;
+    host.style.right = 'auto';
+    host.style.bottom = 'auto';
+    host.style.transform = 'none';
+    try { elDragHeader.setPointerCapture(e.pointerId); } catch (_) {}
+    e.preventDefault();
+  });
+
+  elDragHeader.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const pos = clampPosition(e.clientX - dragOffsetX, e.clientY - dragOffsetY);
+    host.style.left = `${pos.x}px`;
+    host.style.top = `${pos.y}px`;
+  });
+
+  function endDrag(e) {
+    if (!dragging) return;
+    dragging = false;
+    elBar.classList.remove('dragging');
+    try { elDragHeader.releasePointerCapture(e.pointerId); } catch (_) {}
+    const rect = elBar.getBoundingClientRect();
+    const pos = clampPosition(rect.left, rect.top);
+    saveSettingsPatch({ customPos: pos });
+  }
+
+  elDragHeader.addEventListener('pointerup', endDrag);
+  elDragHeader.addEventListener('pointercancel', endDrag);
+  window.addEventListener('resize', applyPosition);
+
   // Hover to pause
   elBar.addEventListener('mouseenter', () => {
     hoverPaused = true;
@@ -274,6 +372,18 @@
   });
 
   // Buttons
+  shadow.getElementById('btnFontDown').addEventListener('click', () => {
+    const next = Math.max(14, (Number(settings.fontSize) || 20) - 2);
+    saveSettingsPatch({ fontSize: next });
+    render();
+  });
+
+  shadow.getElementById('btnFontUp').addEventListener('click', () => {
+    const next = Math.min(32, (Number(settings.fontSize) || 20) + 2);
+    saveSettingsPatch({ fontSize: next });
+    render();
+  });
+
   shadow.getElementById('btnNext').addEventListener('click', () => {
     const deck = getActiveDeck();
     cardIdx = (cardIdx + 1) % deck.length;
@@ -312,7 +422,7 @@
     const now = performance.now();
     const dt = Math.min(now - lastTick, 500);
     lastTick = now;
-    if (!document.hidden && settings.visible !== false && settings.playing !== false && !hoverPaused) {
+    if (!document.hidden && settings.visible !== false && settings.playing !== false && !hoverPaused && !dragging) {
       phaseElapsedMs += dt;
       if (phaseElapsedMs >= phaseDurationMs()) {
         advancePhase();

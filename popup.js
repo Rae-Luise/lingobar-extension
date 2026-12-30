@@ -11,8 +11,12 @@
   const rngReveal = document.getElementById('rngReveal');
   const valReveal = document.getElementById('valReveal');
   const selRest = document.getElementById('selRest');
+  const rngFont = document.getElementById('rngFont');
+  const valFont = document.getElementById('valFont');
   const btnToggleVisible = document.getElementById('btnToggleVisible');
-  const btnPos = document.getElementById('btnPos');
+  const btnPosTop = document.getElementById('btnPosTop');
+  const btnPosTopRight = document.getElementById('btnPosTopRight');
+  const btnPosBottom = document.getElementById('btnPosBottom');
   const btnStealth = document.getElementById('btnStealth');
   const btnPlayPause = document.getElementById('btnPlayPause');
 
@@ -51,11 +55,18 @@
     rngReveal.value = settings.revealSec || 12;
     valReveal.textContent = `${settings.revealSec || 12}s`;
     selRest.value = String(settings.restSec || 15);
+    const fs = Number(settings.fontSize) || 20;
+    rngFont.value = fs;
+    valFont.textContent = `${fs}px`;
 
     btnToggleVisible.textContent = settings.visible === false ? '显示悬浮条' : '隐藏悬浮条';
-    btnPos.textContent = settings.position === 'top' ? '位置：顶部' : '位置：底部';
     btnStealth.textContent = settings.stealth ? '极简伪装：开' : '极简伪装：关';
     btnPlayPause.textContent = settings.playing === false ? '继续节拍' : '暂停节拍';
+
+    const usingCustom = !!settings.customPos;
+    btnPosTop.classList.toggle('btn-primary', !usingCustom && settings.position === 'top');
+    btnPosTopRight.classList.toggle('btn-primary', !usingCustom && settings.position === 'top-right');
+    btnPosBottom.classList.toggle('btn-primary', !usingCustom && settings.position === 'bottom');
   }
 
   selModule.addEventListener('change', () => save({ module: selModule.value }));
@@ -63,8 +74,11 @@
   rngPrompt.addEventListener('input', () => save({ promptSec: parseInt(rngPrompt.value, 10) }));
   rngReveal.addEventListener('input', () => save({ revealSec: parseInt(rngReveal.value, 10) }));
   selRest.addEventListener('change', () => save({ restSec: parseInt(selRest.value, 10) }));
+  rngFont.addEventListener('input', () => save({ fontSize: parseInt(rngFont.value, 10) }));
   btnToggleVisible.addEventListener('click', () => save({ visible: settings.visible === false }));
-  btnPos.addEventListener('click', () => save({ position: settings.position === 'top' ? 'bottom' : 'top' }));
+  btnPosTop.addEventListener('click', () => save({ position: 'top', customPos: null }));
+  btnPosTopRight.addEventListener('click', () => save({ position: 'top-right', customPos: null }));
+  btnPosBottom.addEventListener('click', () => save({ position: 'bottom', customPos: null }));
   btnStealth.addEventListener('click', () => save({ stealth: !settings.stealth }));
   btnPlayPause.addEventListener('click', () => save({ playing: settings.playing === false }));
   document.getElementById('btnOpenApp').addEventListener('click', () => {

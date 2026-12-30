@@ -275,23 +275,24 @@
       document.getElementById('btnDocPiP').textContent = '💻 弹出跨软件置顶细条';
       return;
     }
-    docPiPWin = await window.documentPictureInPicture.requestWindow({ width: 640, height: 120 });
+    const fs = Math.max(14, Math.min(32, Number(settings.fontSize) || 20));
+    docPiPWin = await window.documentPictureInPicture.requestWindow({ width: 720, height: Math.max(136, fs * 6 + 32) });
     docPiPWin.document.head.innerHTML = `
       <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-        body { background: #18181b; color: #f4f4f5; padding: 11px 15px; height: 100vh; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
-        .top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #a1a1aa; }
+        body { background: #18181b; color: #f4f4f5; padding: 12px 16px; height: 100vh; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+        .top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #a1a1aa; }
         .left { display: flex; gap: 8px; align-items: center; }
         .badge { background: #27272a; color: #e4e4e7; padding: 1px 6px; border-radius: 5px; font-weight: 600; }
-        .main { font-size: 15px; font-weight: 500; line-height: 1.45; display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 0; }
-        .sub { font-size: 11px; color: #a1a1aa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .main { font-size: ${fs}px; font-weight: 500; line-height: 1.45; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 0; }
+        .sub { font-size: ${Math.max(12, Math.round(fs * 0.66))}px; color: #a1a1aa; line-height: 1.35; }
         .btns { display: flex; gap: 5px; }
-        button { background: transparent; color: #d4d4d8; border: 1px solid #3f3f46; border-radius: 5px; padding: 1px 7px; font-size: 11px; cursor: pointer; }
+        button { background: transparent; color: #d4d4d8; border: 1px solid #3f3f46; border-radius: 5px; padding: 2px 7px; font-size: 12px; cursor: pointer; }
         .stress { text-decoration: underline; text-underline-offset: 2px; }
         .gender-word-der { color: #60a5fa; font-weight: 700; }
         .gender-word-die { color: #f87171; font-weight: 700; }
         .gender-word-das { color: #4ade80; font-weight: 700; }
-        .gender-pill { display: inline-flex; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; border: 1px solid; margin-left: 8px; white-space: nowrap; }
+        .gender-pill { display: inline-flex; font-size: 0.72em; font-weight: 600; padding: 1px 8px; border-radius: 999px; border: 1px solid; margin-left: 8px; white-space: nowrap; }
         .gender-der { color: #60a5fa; border-color: rgba(96,165,250,0.45); background: rgba(96,165,250,0.14); }
         .gender-die { color: #f87171; border-color: rgba(248,113,113,0.45); background: rgba(248,113,113,0.14); }
         .gender-das { color: #4ade80; border-color: rgba(74,222,128,0.45); background: rgba(74,222,128,0.14); }
