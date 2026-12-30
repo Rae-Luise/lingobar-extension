@@ -12,7 +12,7 @@
 - **`Alt + L` 秒隐 / 秒显**，支持顶部/底部切换、极简伪装模式、跨软件桌面置顶细条、下班 5 分钟跟读与批量导入词表
 
 ## 安装步骤（30 秒）
-1. 在右侧 **Releases** 下载 `lingobar-extension.zip` 并解压，得到 `lingobar-extension` 文件夹。
+1. 直接点击下载压缩包：[lingobar-extension-main.zip](https://github.com/Rae-Luise/lingobar-extension/archive/refs/heads/main.zip) 并解压，得到 `lingobar-extension-main` 文件夹。
 2. 在 Chrome 打开 `chrome://extensions/`（Edge 打开 `edge://extensions/`），开启右上角 **开发者模式**。
-3. 点击 **加载已解压的扩展程序**，选择解压后的 `lingobar-extension` 文件夹（包含 `manifest.json` 的那一层）。
+3. 点击 **加载已解压的扩展程序**，选择解压后的 `lingobar-extension-main` 文件夹（包含 `manifest.json` 的那一层）。
 4. 刷新任意网页即可看到底部悬浮条；按 `Alt + L` 随时隐藏/显示，点击浏览器右上角 `LB` 图标切换模块与设置。
