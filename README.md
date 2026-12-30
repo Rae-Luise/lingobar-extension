@@ -16,3 +16,6 @@
 2. 在 Chrome 打开 `chrome://extensions/`（Edge 打开 `edge://extensions/`），开启右上角 **开发者模式**。
 3. 点击 **加载已解压的扩展程序**，选择解压后的 `lingobar-extension-main` 文件夹（包含 `manifest.json` 的那一层）。
 4. 刷新任意网页即可看到底部悬浮条；按 `Alt + L` 随时隐藏/显示，点击浏览器右上角 `LB` 图标切换模块与设置。
+
+## MacBook 原生跨软件有声版（`macos-app/`）
+家里 MacBook 想跨软件置顶 + 有声跟读，解压后进入 `macos-app/` 运行 `./build_and_run.sh` 即可生成原生 `LingoBar.app`，详见 [`macos-app/README.md`](macos-app/README.md)。
