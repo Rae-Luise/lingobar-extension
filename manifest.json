@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "LingoBar · 桌面无声悬浮条 (DE A2→B1 & EN C1 · 300词库)",
+  "version": "2.0.0",
+  "description": "零操作无声办公悬浮歌词条：内置300条德语A2→B1高频词/句型与英语C1口语语块，5秒脑内抢答 + 12秒安静对照，支持批量导入。",
+  "permissions": ["storage"],
+  "action": {
+    "default_title": "LingoBar 设置与词库",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["cards.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "toggle-bar": {
+      "suggested_key": {
+        "default": "Alt+L"
+      },
+      "description": "一键隐藏或显示悬浮歌词条（Boss Key）"
+    }
+  }
+}

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>LingoBar 控制面板</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { width: 350px; background: #141417; color: #f4f4f5; padding: 14px; font-size: 12px; }
+    .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
+    .logo { width: 24px; height: 24px; border-radius: 6px; background: #3b82f6; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+    .card { background: #1e1e23; border: 1px solid #2d2d35; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .row:last-child { margin-bottom: 0; }
+    .muted { color: #a1a1aa; font-size: 11px; }
+    .title { font-weight: 600; margin-bottom: 8px; font-size: 12px; }
+    select, input[type="text"] {
+      width: 100%; background: #141417; color: #f4f4f5; border: 1px solid #35353f;
+      border-radius: 7px; padding: 6px 8px; font-size: 12px; outline: none;
+    }
+    select:focus, input[type="text"]:focus { border-color: #3b82f6; }
+    .btn {
+      background: #27272f; color: #f4f4f5; border: 1px solid #3a3a45; border-radius: 7px;
+      padding: 6px 10px; font-size: 12px; cursor: pointer; font-weight: 500;
+    }
+    .btn:hover { background: #32323d; }
+    .btn-primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-full { width: 100%; text-align: center; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .progress-box { display: flex; justify-content: space-between; font-size: 11px; color: #a1a1aa; margin-top: 6px; }
+    .check-row { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+    input[type="range"] { width: 110px; accent-color: #3b82f6; }
+    .kbd { background: #27272f; border: 1px solid #3f3f4a; border-radius: 4px; padding: 1px 5px; font-family: monospace; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand"><span class="logo">LB</span>LingoBar 悬浮条</div>
+    <button id="btnToggleVisible" class="btn btn-primary">隐藏悬浮条</button>
+  </div>
+
+  <!-- Module & Mastery -->
+  <div class="card">
+    <div class="title">当前学习模块（DE A2→B1 / EN C1）</div>
+    <select id="selModule"></select>
+    <div class="progress-box">
+      <span id="modDesc"></span>
+      <span id="masteryStat"></span>
+    </div>
+    <div style="margin-top:8px;">
+      <label class="check-row">
+        <input id="chkMiniLoop" type="checkbox" />
+        <span class="muted">德语开启「10词迷你循环组」（已掌握自动替补新词）</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Calm Pacing & Placement -->
+  <div class="card">
+    <div class="title">静默节拍与位置（无滚动条干扰）</div>
+    <div class="row">
+      <span class="muted">① 脑内抢答</span>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <input id="rngPrompt" type="range" min="3" max="10" value="5" />
+        <span id="valPrompt" style="width:28px;text-align:right;font-family:monospace;">5s</span>
+      </div>
+    </div>
+    <div class="row">
+      <span class="muted">② 揭晓对照</span>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <input id="rngReveal" type="range" min="5" max="20" value="12" />
+        <span id="valReveal" style="width:28px;text-align:right;font-family:monospace;">12s</span>
+      </div>
+    </div>
+    <div class="row">
+      <span class="muted">③ 休眠冷却</span>
+      <select id="selRest" style="width:140px;">
+        <option value="2">2 秒（演示）</option>
+        <option value="15">15 秒（轻度专注）</option>
+        <option value="45">45 秒（日常办公）</option>
+        <option value="120">2 分钟（深度防打扰）</option>
+      </select>
+    </div>
+    <div class="grid-2" style="margin-top:8px;">
+      <button id="btnPos" class="btn">位置：底部</button>
+      <button id="btnStealth" class="btn">极简伪装：关</button>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="card">
+    <div class="grid-2">
+      <button id="btnPlayPause" class="btn">暂停节拍</button>
+      <button id="btnOpenApp" class="btn btn-primary">桌面置顶 & 跟读</button>
+    </div>
+    <p class="muted" style="margin-top:8px;text-align:center;">
+      快捷键 <span class="kbd">Alt+L</span> 随时秒隐/秒显 · 鼠标悬停即暂停
+    </p>
+  </div>
+
+  <script src="cards.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

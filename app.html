@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LingoBar · 桌面置顶控制中心 & B1 词库管理</title>
+  <style>
+    :root {
+      --bg: #111114;
+      --card: #1a1a1f;
+      --card-2: #222229;
+      --border: #2c2c35;
+      --fg: #f4f4f5;
+      --muted: #a1a1aa;
+      --primary: #3b82f6;
+      --der: #60a5fa;
+      --die: #f87171;
+      --das: #4ade80;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--fg); line-height: 1.5; padding: 24px 16px; }
+    .wrap { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo { width: 32px; height: 32px; border-radius: 9px; background: var(--primary); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+    h1 { font-size: 18px; font-weight: 700; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .btn {
+      background: var(--card-2); color: var(--fg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 12px; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .btn:hover { background: #2c2c36; }
+    .btn-primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-sm { padding: 3px 8px; font-size: 11px; border-radius: 6px; }
+    .lyrics-box { padding: 18px; }
+    .meta-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .badge { background: var(--card-2); color: var(--fg); padding: 2px 8px; border-radius: 6px; font-weight: 600; font-size: 11px; }
+    .main-line { font-size: 19px; font-weight: 500; min-height: 46px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 0; }
+    .sub-line { font-size: 12px; color: var(--muted); margin-top: 8px; min-height: 18px; }
+    .stress { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; }
+    .gender-word-der { color: var(--der); font-weight: 700; }
+    .gender-word-die { color: var(--die); font-weight: 700; }
+    .gender-word-das { color: var(--das); font-weight: 700; }
+    .gender-pill {
+      display: inline-flex; font-size: 13px; font-weight: 600; padding: 1px 9px; border-radius: 999px;
+      border: 1px solid; margin-left: 9px; white-space: nowrap;
+    }
+    .gender-der { color: var(--der); background: rgba(96,165,250,0.13); border-color: rgba(96,165,250,0.4); }
+    .gender-die { color: var(--die); background: rgba(248,113,113,0.13); border-color: rgba(248,113,113,0.4); }
+    .gender-das { color: var(--das); background: rgba(74,222,128,0.13); border-color: rgba(74,222,128,0.4); }
+    .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 8px; flex-wrap: wrap; }
+    .tab-btn { background: transparent; border: none; color: var(--muted); padding: 6px 12px; border-radius: 7px; font-size: 13px; cursor: pointer; font-weight: 500; }
+    .tab-btn.active { background: var(--card-2); color: var(--fg); font-weight: 600; }
+    .mod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; margin-top: 10px; }
+    .mod-chip {
+      text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--fg); cursor: pointer;
+    }
+    .mod-chip.active { border-color: var(--primary); background: rgba(59,130,246,0.14); }
+    .mod-chip .m-title { font-size: 12px; font-weight: 600; }
+    .mod-chip .m-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    input[type="text"], select {
+      background: var(--bg); color: var(--fg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; font-size: 12px; outline: none; width: 100%;
+    }
+    .deck-item {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+      padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); margin-top: 8px;
+    }
+    .deck-item.mastered { opacity: 0.52; }
+    .hidden { display: none !important; }
+    .notice { font-size: 12px; color: #93c5fd; background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.35); padding: 9px 12px; border-radius: 9px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <span class="logo">LB</span>
+        <div>
+          <h1>LingoBar · 桌面置顶 & B1 进阶中心</h1>
+          <div class="muted">网页内全站悬浮（Alt+L 秒隐） · 支持弹出跨软件系统级置顶细条</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="btnDocPiP" class="btn btn-primary">💻 弹出跨软件置顶细条</button>
+        <button id="btnPlayPause" class="btn">暂停节拍</button>
+      </div>
+    </header>
+
+    <div id="pipNotice" class="notice hidden"></div>
+
+    <!-- Calm Live Bar -->
+    <div id="lyricsBar" class="card lyrics-box">
+      <div class="meta-row">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span id="barBadge" class="badge"></span>
+          <span id="barPhase"></span>
+          <span id="barHover" class="badge hidden" style="background:rgba(59,130,246,0.25);color:#93c5fd;">悬停已暂停</span>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span id="barCounter" style="font-family:monospace;"></span>
+          <button id="btnMaster" class="btn btn-sm">✓ 已掌握</button>
+          <button id="btnStar" class="btn btn-sm">☆ 收藏跟读</button>
+          <button id="btnNext" class="btn btn-sm">下一条 →</button>
+        </div>
+      </div>
+      <div id="barMain" class="main-line"></div>
+      <div id="barSub" class="sub-line"></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="modules">B1 分级词库路线</button>
+      <button class="tab-btn" data-tab="commute">🎧 下班 5 分钟有声跟读 (<span id="starCount">0</span>)</button>
+      <button class="tab-btn" data-tab="deck">全部词卡 & 随手记</button>
+    </div>
+
+    <!-- TAB 1: MODULES -->
+    <section id="tab-modules" class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div>
+          <div style="font-size:14px;font-weight:600;">按阶段切换（点「已掌握」自动换新词进入循环）</div>
+          <div class="muted">所有修改实时同步到浏览器全部网页的悬浮条</div>
+        </div>
+        <button id="btnResetMastery" class="btn btn-sm">重置已掌握进度</button>
+      </div>
+      <div id="moduleGrid" class="mod-grid"></div>
+    </section>
+
+    <!-- TAB 2: AUDIO SHADOWING -->
+    <section id="tab-commute" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <div>
+          <div style="font-size:14px;font-weight:600;">🎧 下班 5 分钟有声跟读</div>
+          <div class="muted">自动朗读地道表达 → 留白 4 秒给你开口跟读 → 自动下一句</div>
+        </div>
+        <button id="btnCommutePlay" class="btn btn-primary">▶ 开始跟读</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;">
+        <select id="selCommuteSource">
+          <option value="starred">仅已收藏词卡</option>
+          <option value="current">当前模块词卡</option>
+          <option value="de">全部德语 A2→B1</option>
+          <option value="en">全部英语 C1</option>
+        </select>
+        <select id="selSpeechRate">
+          <option value="0.78">0.78x 慢速清晰</option>
+          <option value="0.92" selected>0.92x 自然略慢</option>
+          <option value="1.05">1.05x 原速流利</option>
+        </select>
+        <select id="selShadowGap">
+          <option value="3">停顿 3 秒</option>
+          <option value="4" selected>停顿 4 秒</option>
+          <option value="6">停顿 6 秒</option>
+        </select>
+      </div>
+      <div style="padding:18px;border-radius:10px;border:1px solid var(--border);background:var(--bg);text-align:center;">
+        <div id="commuteBadge" class="badge" style="display:inline-block;margin-bottom:8px;">准备就绪</div>
+        <div id="commuteSentence" style="font-size:17px;font-weight:500;">戴上耳机点「开始跟读」，把白天看熟的句子变成嘴上功夫。</div>
+        <div id="commuteHint" class="muted" style="margin-top:6px;">自动识别英/德语语音</div>
+      </div>
+      <div id="starredList" style="margin-top:12px;"></div>
+    </section>
+
+    <!-- TAB 3: FULL DECK & QUICK ADD -->
+    <section id="tab-deck" class="card hidden">
+      <form id="addForm">
+        <div style="font-size:13px;font-weight:600;">随手记一句（自动保存，立刻同步全网页悬浮条）</div>
+        <div class="form-grid">
+          <select id="inpModule">
+            <option value="de-a2">DE A2 核心基础</option>
+            <option value="de-b1-verb">DE B1 动词介词</option>
+            <option value="de-b1-frame">DE B1 从句骨架</option>
+            <option value="de-b1-work">DE B1 职场观点</option>
+            <option value="de-b1-life" selected>DE B1 生活高频</option>
+            <option value="en-work">EN C1 职场沟通</option>
+            <option value="en-daily">EN C1 自然观点</option>
+          </select>
+          <input id="inpNounTag" type="text" placeholder="德语可选原词性（如 der Termin (-e)）" />
+          <input id="inpPrompt" type="text" required placeholder="中文意图或B1原句" />
+          <input id="inpTarget" type="text" required placeholder="完整地道目标句" />
+        </div>
+        <div style="margin-top:8px;display:flex;justify-content:flex-end;">
+          <button type="submit" class="btn btn-primary">+ 添加并立即轮播</button>
+        </div>
+      </form>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+        <div style="font-size:13px;font-weight:600;margin-bottom:6px;">批量导入词表（每行一条：中文 | 目标句 | 可选德语原词性）</div>
+        <textarea id="bulkInput" rows="3" placeholder="例：我需要确认一下时间 | Ich muss den Termin bestätigen. | der Termin (-e)" style="width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:8px;font-size:12px;"></textarea>
+        <div style="margin-top:6px;display:flex;justify-content:space-between;align-items:center;">
+          <span id="bulkStatus" class="muted">支持一次粘贴上百条词卡</span>
+          <button id="btnBulkImport" type="button" class="btn btn-sm">批量导入到当前模块</button>
+        </div>
+      </div>
+      <div id="deckList" style="margin-top:14px;"></div>
+    </section>
+  </div>
+
+  <script src="cards.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
